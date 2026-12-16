@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EzDiag.App</RootNamespace>
+    <AssemblyName>eZdravieDiagnostika</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Authors>VIAIMAGIA.COM</Authors>
+    <Company>VIAIMAGIA.COM</Company>
+    <Copyright>© VIAIMAGIA.COM</Copyright>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="EzDiag.App.app.ico" />
+    <EmbeddedResource Include="Assets\logo.png" LogicalName="EzDiag.App.logo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EzDiag.Core\EzDiag.Core.csproj" />
+    <ProjectReference Include="..\EzDiag.Platform.Windows\EzDiag.Platform.Windows.csproj" />
+  </ItemGroup>
+</Project>
