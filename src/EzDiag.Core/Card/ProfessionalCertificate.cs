@@ -14,6 +14,11 @@ public enum ProfessionalKind
 
 public sealed record ProfessionalCertificate(X509Certificate2 Certificate, ProfessionalKind Kind, string? Identifier)
 {
+    /// <summary>Identifikátor pracovníka v JRÚZ, ktorým sa volá DajZPr_v1 (rovnako ako CertificateSubjectParser v TestProjekte).</summary>
+    public string? JruzId => ProfessionalCertificateFinder.ExtractJruzId(Certificate) ?? Identifier;
+
+    public string HolderName => Certificate.GetNameInfo(X509NameType.SimpleName, false);
+
     public string KindDisplay => Kind == ProfessionalKind.Health ? "zdravotnícky pracovník (ePZP)" : "nezdravotnícky pracovník (ePNeZP)";
 }
 
@@ -91,6 +96,16 @@ public static partial class ProfessionalCertificateFinder
             return at > 0 ? upn[..at] : upn;
         }
         return null;
+    }
+
+    /// <summary>
+    /// TestProjekt (CertificateSubjectParser) berie číslice z prvej časti subjektu, napr. „CN=Meno Priezvisko 12345678901“.
+    /// </summary>
+    public static string? ExtractJruzId(X509Certificate2 cert)
+    {
+        var first = cert.Subject.Split(',')[0];
+        var digits = new string(first.Where(char.IsAsciiDigit).ToArray());
+        return digits.Length > 0 ? digits : null;
     }
 
     private static string? ReadUpn(X509Certificate2 cert)

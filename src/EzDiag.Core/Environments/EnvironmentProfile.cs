@@ -25,6 +25,19 @@ public sealed record EnvironmentProfile(
 
     public override string ToString() => Name;
 
+    /// <summary>Certifikát služby ESB dodaný NCZI (Resources/Esb), ktorým sa šifruje symetrický kľúč správy.</summary>
+    public string EsbCertificateFile { get; init; } = "";
+
+    public X509Certificate2 LoadEsbCertificate()
+    {
+        var name = "EzDiag.Esb." + EsbCertificateFile;
+        using var stream = typeof(EnvironmentProfile).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Pribalený certifikát ESB '{name}' chýba.");
+        using var ms = new MemoryStream();
+        stream.CopyTo(ms);
+        return X509CertificateLoader.LoadCertificate(ms.ToArray());
+    }
+
     /// <summary>Produkčné prostredie NZIS. Odtlačky certifikátov sú zhodné s TestProjektom 6.0.10 (ProdSystemInfo).</summary>
     public static EnvironmentProfile Prod { get; } = new(
         "PROD",
@@ -49,7 +62,10 @@ public sealed record EnvironmentProfile(
         new Uri("https://certauth.fs-zpr.infra.npz.sk/adfs/services/"),
         "http://services.infra.npz.sk",
         new Uri("https://ssl-zpr.npz.sk/ESB.SyncServiceExt/Service.svc"),
-        new Uri("http://services.infra.npz.sk/ESB.SyncServiceExt/Service.svc"));
+        new Uri("http://services.infra.npz.sk/ESB.SyncServiceExt/Service.svc"))
+    {
+        EsbCertificateFile = "services.infra.npz.sk.der",
+    };
 
     /// <summary>Testovacie prostredie NZIS (PREPROD), odtlačky z PreprodSystemInfo.</summary>
     public static EnvironmentProfile Preprod { get; } = new(
@@ -75,7 +91,10 @@ public sealed record EnvironmentProfile(
         new Uri("https://certauth.fs-zpr.preprod.npz.sk/adfs/services/"),
         "http://services2022.preprod.npz.sk",
         new Uri("https://sslpzs.preprod.npz.sk/ESB.SyncServiceExt/Service2017.svc"),
-        new Uri("http://services2022.preprod.npz.sk/ESB.SyncServiceExt/Service2017.svc"));
+        new Uri("http://services2022.preprod.npz.sk/ESB.SyncServiceExt/Service2017.svc"))
+    {
+        EsbCertificateFile = "services2022.preprod.npz.sk.der",
+    };
 
     public static IReadOnlyList<EnvironmentProfile> All { get; } = [Prod, Preprod];
 }

@@ -20,6 +20,16 @@ PIN sa pri kontrole nepýta. Výber certifikátu pracovníka a jeho identifikát
 
 Výsledok sa dá uložiť ako text (pre helpdesk) alebo JSON, prípadne skopírovať do schránky.
 
+## Kontrola karty ePZP
+
+1. Vložte kartu: aplikácia nájde čítačku s kartou a certifikát pracovníka (CurrentUser\My).
+2. Zadajte PIN: PIN sa odovzdá ovládaču karty (CNG vlastnosť `SmartCardPin`, pri starom CSP `KeyPassword`) a overí skúšobným podpisom. Neukladá sa.
+3. Výsledok: token z ADFS (`Trust/2005/CertificateTransport/`, TLS s certifikátom karty) a volanie `DajZPr_v1` cez ESB so zabezpečením podľa x070E 3.2.3, kap. 6.4.7 (EncryptedKey pre certifikát ESB, odvodené kľúče P_SHA1, HMAC-SHA1 podpisy). Zobrazí pracovníka, poskytovateľa (názov podľa pribaleného zoznamu PZS z TestProjektu), odbornosti a pracovnoprávne vzťahy.
+
+Report z kontroly karty obsahuje priebeh komunikácie, nie PIN ani token. Kontext prihlásenia (odbornosť, OUPZS) má predvolené hodnoty z TestProjektu a dá sa zmeniť.
+
+Implementácia je bez proprietárnych knižníc NCZI (CryptoController, NzisApi). Podpisy sú v testoch overené aj nezávislou kanonikalizáciou; proti živému NZIS ich treba ešte overiť ostrou kartou.
+
 ### Bez okna
 
 ```
@@ -31,6 +41,7 @@ Návratový kód: 0 = OK, 1 = upozornenia, 2 = chyby.
 ## Štruktúra
 
 - `src/EzDiag.Core` – kontroly, profily prostredí (PROD/PREPROD), správa; bez závislosti na Windows, testovateľné
+- `src/EzDiag.Core/Nzis` – WS-Trust token, WS-Security obálka ESB, eHtalk `DajZPr_v1`, spracovanie odpovede
 - `src/EzDiag.Platform.Windows` – úložisko certifikátov, register, služby, winscard
 - `src/EzDiag.App` – okno (WinForms), ikona a logo v `Assets/`
 - `tests/EzDiag.Core.Tests` – xUnit
@@ -46,4 +57,4 @@ GitHub Actions (`.github/workflows/build.yml`) zostaví na Windows jeden EXE ako
 
 ## Ďalší krok
 
-Kontrola karty s PIN: prihlásenie kartou (ADFS token) a načítanie odbornosti, pracovnoprávnych vzťahov a PZS cez službu `DajZPr_v1`.
+Overenie kontroly karty s ostrou kartou ePZP proti PROD a doladenie podľa skutočných odpovedí NZIS.

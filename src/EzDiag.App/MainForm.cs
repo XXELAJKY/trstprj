@@ -30,7 +30,7 @@ internal sealed class MainForm : Form
 
     // stránky
     private readonly Panel _installPage = new() { Dock = DockStyle.Fill, BackColor = Color.White };
-    private readonly Panel _cardPage = new() { Dock = DockStyle.Fill, BackColor = Color.White, Visible = false };
+    private readonly CardPage _cardPage;
 
     // kontrola inštalácie
     private readonly FlatButton _export = new("Exportovať report", primary: false) { Enabled = false };
@@ -83,6 +83,7 @@ internal sealed class MainForm : Form
         Font = Theme.Ui(10f);
         ForeColor = Theme.Text;
 
+        _cardPage = new CardPage(_platform, new WindowsCardPinVerifier(), () => SelectedEnvironment) { Visible = false };
         _environment.Items.AddRange([.. EnvironmentProfile.All]);
         _environment.SelectedItem = environment;
         _fixButton.Font = Theme.Ui(10f);
@@ -99,7 +100,6 @@ internal sealed class MainForm : Form
         Controls.Add(BuildStatusBar());
 
         BuildInstallPage();
-        BuildCardPage();
         SelectPage(install: true);
 
         _run.Click += async (_, _) => await RunAllAsync();
@@ -264,33 +264,6 @@ internal sealed class MainForm : Form
         _installPage.Controls.Add(_chips);
         _installPage.Controls.Add(_progressArea);
         _installPage.Controls.Add(header);
-    }
-
-    private void BuildCardPage()
-    {
-        _cardPage.Padding = new Padding(28, 24, 28, 20);
-        var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-        flow.Controls.Add(new Label { Text = "Kontrola karty ePZP", AutoSize = true, Font = Theme.Semibold(19.5f), ForeColor = Theme.BlueDark });
-        flow.Controls.Add(new Label
-        {
-            Text = "Overí kartu zdravotníckeho pracovníka: kto je držiteľ, akú má odbornosť, v akých pracovnoprávnych vzťahoch je a ku ktorému poskytovateľovi patrí.",
-            AutoSize = true,
-            MaximumSize = new Size(640, 0),
-            Font = Theme.Ui(10.5f),
-            ForeColor = Theme.TextBody,
-            Margin = new Padding(1, 8, 0, 0),
-        });
-        var box = new RoundedPanel { Width = 640, Height = 100, Margin = new Padding(0, 22, 0, 0), Padding = new Padding(20, 18, 20, 18), Fill = Theme.BlueSoft, BorderColor = Theme.BlueSoft };
-        box.Controls.Add(new Label
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Theme.BlueSoft,
-            ForeColor = Theme.BlueSoftText,
-            Font = Theme.Ui(10.5f),
-            Text = "Pripravuje sa v ďalšej verzii: prihlásenie kartou s PIN a načítanie odbornosti, pracovnoprávnych vzťahov a poskytovateľa z registra NCZI.\r\n\r\nKartu a jej certifikát (bez PIN) už teraz overuje Kontrola inštalácie.",
-        });
-        flow.Controls.Add(box);
-        _cardPage.Controls.Add(flow);
     }
 
     private void SelectPage(bool install)

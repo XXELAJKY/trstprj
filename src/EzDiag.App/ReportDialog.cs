@@ -5,12 +5,21 @@ namespace EzDiag.App;
 /// <summary>Dialóg „Report pre helpdesk“ ako v prototype: text správy, Kopírovať, Uložiť ako súbor, Zavrieť.</summary>
 internal sealed class ReportDialog : Form
 {
-    private readonly DiagnosticReport _report;
+    private readonly string _text;
+    private readonly string _json;
+    private readonly string _fileName;
     private readonly Label _message = new() { AutoSize = true, ForeColor = Theme.OkBadge.Fore, Dock = DockStyle.Left, Padding = new Padding(0, 9, 0, 0) };
 
     public ReportDialog(DiagnosticReport report)
+        : this(ReportWriter.ToText(report), ReportWriter.ToJson(report), $"eZdravie-diagnostika-{report.MachineName}-{DateTime.Now:yyyyMMdd-HHmm}")
     {
-        _report = report;
+    }
+
+    public ReportDialog(string reportText, string json, string fileName)
+    {
+        _text = reportText;
+        _json = json;
+        _fileName = fileName;
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
         Text = "Report pre helpdesk";
@@ -47,7 +56,7 @@ internal sealed class ReportDialog : Form
             BorderStyle = BorderStyle.None,
             BackColor = Color.FromArgb(0xF7, 0xF7, 0xF7),
             Font = new Font("Consolas", 9f),
-            Text = ReportWriter.ToText(report).ReplaceLineEndings("\r\n"),
+            Text = reportText.ReplaceLineEndings("\r\n"),
         };
         frame.Controls.Add(text);
         textHost.Controls.Add(frame);
@@ -81,12 +90,12 @@ internal sealed class ReportDialog : Form
         using var dialog = new SaveFileDialog
         {
             Filter = "Textová správa (*.txt)|*.txt|JSON (*.json)|*.json",
-            FileName = $"eZdravie-diagnostika-{_report.MachineName}-{DateTime.Now:yyyyMMdd-HHmm}.txt",
+            FileName = _fileName + ".txt",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
-        File.WriteAllText(dialog.FileName, dialog.FilterIndex == 2 ? ReportWriter.ToJson(_report) : ReportWriter.ToText(_report));
+        File.WriteAllText(dialog.FileName, dialog.FilterIndex == 2 ? _json : _text);
         _message.Text = "Uložené: " + Path.GetFileName(dialog.FileName);
     }
 }
