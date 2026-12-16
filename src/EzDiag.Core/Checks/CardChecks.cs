@@ -20,7 +20,9 @@ public sealed class SmartCardReaderCheck(ISmartCardReaders readers) : CheckBase
         }
         catch (SmartCardServiceUnavailableException ex)
         {
-            return Task.FromResult(Error("Služba Inteligentná karta nie je dostupná.", "Spustite službu SCardSvr (pozri kontrolu vyššie).", ex.Message));
+            return Task.FromResult(Error("Nenašla sa žiadna čítačka kariet.",
+                "Služba Inteligentná karta nebeží; Windows ju spúšťa až po pripojení čítačky. Pripojte čítačku a skontrolujte ovládač v Správcovi zariadení (Čítačky kariet Smart Card).",
+                ex.Message));
         }
 
         if (list.Count == 0)

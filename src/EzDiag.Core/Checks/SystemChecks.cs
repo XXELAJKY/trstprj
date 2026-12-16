@@ -28,6 +28,11 @@ public sealed class SmartCardServiceCheck(IServiceManager services) : CheckBase
             ServiceState.Running => Ok($"Beží (spúšťanie: {start})."),
             ServiceState.StartPending => Ok("Spúšťa sa."),
             ServiceState.NotInstalled => Error("Služba nie je v systéme.", "Windows bez služby SCardSvr nevie pracovať s čipovými kartami. Skontrolujte edíciu a integritu Windows."),
+            // Od Windows 8 má SCardSvr spúšťanie „manuálne (spúšťač)“: Windows ju spustí až po pripojení čítačky.
+            ServiceState.Stopped when info.StartKind == ServiceStartKind.Manual => Warning(
+                "Nebeží. Windows ju spúšťa automaticky po pripojení čítačky.",
+                "Ak je čítačka pripojená a služba stále nebeží, spustite ju (Opraviť, vyžaduje práva správcu).",
+                fix: fix),
             _ => Error($"Nebeží (spúšťanie: {start}).", "Bez služby Windows nevidí čítačku ani kartu. Opraviť ju spustí (vyžaduje práva správcu).", fix: fix),
         });
     }

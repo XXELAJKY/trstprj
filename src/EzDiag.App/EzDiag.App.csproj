@@ -10,6 +10,7 @@
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <Authors>VIAIMAGIA.COM</Authors>
     <Company>VIAIMAGIA.COM</Company>
     <Copyright>© VIAIMAGIA.COM</Copyright>

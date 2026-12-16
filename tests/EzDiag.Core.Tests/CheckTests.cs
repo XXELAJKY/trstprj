@@ -63,6 +63,13 @@ public class SystemCheckTests
     }
 
     [Fact]
+    public async Task Stopped_manual_scard_service_is_only_warning()
+    {
+        var svc = new FakeServices(new ServiceInfo(ServiceState.Stopped, ServiceStartKind.Manual));
+        Assert.Equal(CheckStatus.Warning, (await new SmartCardServiceCheck(svc).RunAsync(default)).Status);
+    }
+
+    [Fact]
     public async Task Pin_fix_needs_both_registry_views_on_64bit()
     {
         var reg = new FakeRegistry();
