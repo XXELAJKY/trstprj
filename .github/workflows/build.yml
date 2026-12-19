@@ -1,0 +1,22 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/EzDiag.Core.Tests -c Release
+      - name: Publish (jeden EXE, win-x64)
+        run: dotnet publish src/EzDiag.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eZdravieDiagnostika-win-x64
+          path: artifacts/app/eZdravieDiagnostika.exe

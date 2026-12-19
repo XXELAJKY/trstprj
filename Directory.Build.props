@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- umožní build Windows projektov aj na Linuxe/macOS (CI, vývoj) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Version>0.2.2</Version>
+    <Company>VIAIMAGIA.COM</Company>
+    <Product>eZdravie diagnostika pracovnej stanice</Product>
+  </PropertyGroup>
+</Project>

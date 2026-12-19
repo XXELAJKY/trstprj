@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>EzDiag.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Certs\*.cer" LogicalName="EzDiag.Certs.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\Esb\*.der" LogicalName="EzDiag.Esb.%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Data\pzs.tsv.gz" LogicalName="EzDiag.Data.pzs.tsv.gz" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="EzDiag.Core.Tests" />
+  </ItemGroup>
+</Project>
