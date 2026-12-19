@@ -34,7 +34,7 @@ internal sealed class MainForm : Form
 
     // kontrola inštalácie
     private readonly FlatButton _export = new("Exportovať report", primary: false) { Enabled = false };
-    private readonly FlatButton _run = new("Spustiť kontrolu", primary: true);
+    private readonly FlatButton _run = new("Spustiť test", primary: true);
     private readonly Panel _progressArea = new() { Dock = DockStyle.Top, Height = 44, Visible = false };
     private readonly Label _progressText = new() { AutoSize = true, Location = new Point(0, 14) };
     private readonly ThinProgress _progressBar = new() { Location = new Point(0, 36), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top };
@@ -109,10 +109,9 @@ internal sealed class MainForm : Form
         _list.DrawItem += DrawRow;
         _list.SelectedIndexChanged += (_, _) => OnSelectionChanged();
         _list.DoubleClick += async (_, _) => await FixSelectedAsync();
-        _environment.SelectedIndexChanged += async (_, _) => { if (IsHandleCreated && _cts is null) await RunAllAsync(); };
+        _environment.SelectedIndexChanged += (_, _) => { if (IsHandleCreated && _cts is null) ResetResults(); };
         _navInstall.Click += (_, _) => SelectPage(install: true);
         _navCard.Click += (_, _) => SelectPage(install: false);
-        Shown += async (_, _) => await RunAllAsync();
         FormClosing += (_, _) => _cts?.Cancel();
         _detail.Resize += (_, _) => FitDetailWidths();
 
@@ -186,7 +185,11 @@ internal sealed class MainForm : Form
             LinkBehavior = LinkBehavior.HoverUnderline,
             Margin = new Padding(0, 0, 18, 0),
         };
-        author.LinkClicked += (_, _) => OpenUrl("https://viaimagia.com");
+        author.LinkClicked += (_, _) =>
+        {
+            using var about = new AboutDialog();
+            about.ShowDialog(this);
+        };
         right.Controls.Add(author);
         var version = StatusLabel("Verzia " + AppVersion);
         version.Margin = Padding.Empty;
@@ -436,7 +439,7 @@ internal sealed class MainForm : Form
 
             _results.TryGetValue(check.Id, out var r);
             _idle.Visible = r is null;
-            _idle.Text = _cts is not null ? "Kontrola prebieha…" : "Kontrola ešte nebežala. Stlačte „Spustiť kontrolu“.";
+            _idle.Text = _cts is not null ? "Kontrola prebieha…" : "Kontrola ešte nebežala. Stlačte „Spustiť test“.";
             _foundCaption.Visible = _found.Visible = r is not null;
             _found.Text = r?.Summary ?? "";
             _detailsCaption.Visible = _details.Visible = r is not null;
@@ -553,11 +556,21 @@ internal sealed class MainForm : Form
         _progressArea.Visible = busy;
         _chips.Visible = !busy && _ranOnce;
         _run.Enabled = !busy;
-        _run.Text = busy ? "Prebieha…" : _ranOnce ? "Spustiť znova" : "Spustiť kontrolu";
+        _run.Text = busy ? "Prebieha…" : "Spustiť test";
         _export.Enabled = !busy && _results.Count > 0;
         _environment.Enabled = !busy;
         UseWaitCursor = busy;
         _list.Invalidate();
+        ShowSelected();
+    }
+
+    // Po zmene prostredia staré výsledky neplatia; test sa spustí až tlačidlom.
+    private void ResetResults()
+    {
+        PopulateRows();
+        _ranOnce = false;
+        SetBusy(false);
+        UpdateSummary();
         ShowSelected();
     }
 
@@ -641,7 +654,7 @@ internal sealed class MainForm : Form
         }
     }
 
-    private static void OpenUrl(string url)
+    internal static void OpenUrl(string url)
     {
         try
         {

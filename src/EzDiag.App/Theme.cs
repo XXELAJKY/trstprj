@@ -54,6 +54,7 @@ internal static class Theme
 
     public static Icon? AppIcon => Load(s => new Icon(s), "EzDiag.App.app.ico");
     public static Image? Logo => Load(Image.FromStream, "EzDiag.App.logo.png");
+    public static Image? BuyMeACoffeeQr => Load(Image.FromStream, "EzDiag.App.qr-buymeacoffee.png");
 
     private static T? Load<T>(Func<Stream, T> factory, string name) where T : class
     {
