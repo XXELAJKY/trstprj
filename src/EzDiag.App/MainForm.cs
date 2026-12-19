@@ -186,7 +186,11 @@ internal sealed class MainForm : Form
             LinkBehavior = LinkBehavior.HoverUnderline,
             Margin = new Padding(0, 0, 18, 0),
         };
-        author.LinkClicked += (_, _) => OpenUrl("https://viaimagia.com");
+        author.LinkClicked += (_, _) =>
+        {
+            using var about = new AboutDialog();
+            about.ShowDialog(this);
+        };
         right.Controls.Add(author);
         var version = StatusLabel("Verzia " + AppVersion);
         version.Margin = Padding.Empty;
@@ -641,7 +645,7 @@ internal sealed class MainForm : Form
         }
     }
 
-    private static void OpenUrl(string url)
+    internal static void OpenUrl(string url)
     {
         try
         {

@@ -18,6 +18,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\app.ico" LogicalName="EzDiag.App.app.ico" />
     <EmbeddedResource Include="Assets\logo.png" LogicalName="EzDiag.App.logo.png" />
+    <EmbeddedResource Include="Assets\qr-buymeacoffee.png" LogicalName="EzDiag.App.qr-buymeacoffee.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EzDiag.Core\EzDiag.Core.csproj" />
