@@ -1,0 +1,41 @@
+name: screenshots
+
+# Screenshoty do návodu (docs/NAVOD.md): spustí aplikáciu na Windows, prejde obrazovky a uloží PNG do docs/img/navod.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/EzDiag.Screenshots/**', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build tools/EzDiag.Screenshots -c Release -o artifacts/shots-tool
+      - name: Screenshoty
+        shell: pwsh
+        run: |
+          $p = Start-Process artifacts/shots-tool/EzDiag.Screenshots.exe -ArgumentList "$PWD/docs/img/navod" -PassThru -Wait
+          Get-ChildItem docs/img/navod
+          if (Test-Path docs/img/navod/error.txt) { Get-Content docs/img/navod/error.txt; exit 1 }
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: docs/img/navod
+      - name: Uložiť do vetvy
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img/navod
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "Screenshoty do návodu [skip ci]"; git push }

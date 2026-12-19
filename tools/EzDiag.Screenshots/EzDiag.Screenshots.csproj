@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Nástroj pre dokumentáciu: otvorí okno aplikácie, prejde obrazovky a uloží ich ako PNG (docs/img/navod). Nie je súčasťou aplikácie. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EzDiag.App\EzDiag.App.csproj" />
+    <ProjectReference Include="..\..\src\EzDiag.Core\EzDiag.Core.csproj" />
+  </ItemGroup>
+</Project>
