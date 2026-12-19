@@ -32,7 +32,7 @@ internal static class Program
 
         try
         {
-            Run();
+            Run(args.Length > 1 ? args[1] : null);
             return 0;
         }
         catch (Exception ex)
@@ -43,7 +43,7 @@ internal static class Program
         }
     }
 
-    private static void Run()
+    private static void Run(string? mode)
     {
         var asm = Assembly.Load("eZdravieDiagnostika");
         var mainType = asm.GetType("EzDiag.App.MainForm", throwOnError: true)!;
@@ -57,6 +57,18 @@ internal static class Program
         // 1. kontrola inštalácie (spustí sa sama po zobrazení okna)
         WaitUntil(() => Get(form, "_cts") is null && (bool)Get(form, "_ranOnce")!, TimeSpan.FromMinutes(4));
         Pump(1000);
+        if (mode == "certs-ok")
+        {
+            // druhý beh po nainštalovaní certifikátov NCZI: certifikáty sú zelené, vybraný koreňový
+            var lb = (ListBox)Get(form, "_list")!;
+            for (var i = 0; i < lb.Items.Count; i++)
+                if (lb.Items[i] is ICheck) { lb.SelectedIndex = i; break; }
+            lb.TopIndex = 0;
+            Pump(600);
+            Capture(form, "08-certifikaty-ok");
+            form.Close();
+            return;
+        }
         Capture(form, "01-kontrola-instalacie");
 
         // 2. detail kontroly s tlačidlom opravy

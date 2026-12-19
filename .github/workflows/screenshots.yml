@@ -26,6 +26,15 @@ jobs:
           Get-ChildItem docs/img/navod
           if (Test-Path docs/img/navod/error.txt) { Get-Content docs/img/navod/error.txt; exit 1 }
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+      - name: Screenshot s nainštalovanými certifikátmi NCZI (PROD)
+        shell: pwsh
+        run: |
+          $dir = "src/EzDiag.Core/Resources/Certs"
+          certutil -f -addstore Root "$dir/NCZI_RootCA-1.cer"
+          Get-ChildItem $dir -Filter "NCZI_*.cer" | Where-Object { $_.Name -notlike "*PreProd*" -and $_.Name -ne "NCZI_RootCA-1.cer" } | ForEach-Object { certutil -f -addstore CA $_.FullName }
+          $p = Start-Process artifacts/shots-tool/EzDiag.Screenshots.exe -ArgumentList "$PWD/docs/img/navod","certs-ok" -PassThru -Wait
+          if (Test-Path docs/img/navod/error.txt) { Get-Content docs/img/navod/error.txt; exit 1 }
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
