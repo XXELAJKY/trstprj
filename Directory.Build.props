@@ -6,7 +6,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- umožní build Windows projektov aj na Linuxe/macOS (CI, vývoj) -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>0.2.2</Version>
+    <Version>0.3.0</Version>
+    <!-- verejný repozitár, z ktorého Releases (značka latest-build) si program berie aktualizácie -->
+    <UpdateRepo>XXELAJKY/trstprj-vydania</UpdateRepo>
     <Company>VIAIMAGIA.COM</Company>
     <Product>eZdravie diagnostika pracovnej stanice</Product>
   </PropertyGroup>

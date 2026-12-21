@@ -9,8 +9,22 @@ internal sealed class AboutDialog : Form
     private static readonly Color CoffeeYellow = Color.FromArgb(0xFF, 0xDD, 0x00);
     private static readonly Color CoffeeYellowDark = Color.FromArgb(0xF0, 0xCE, 0x00);
 
-    public AboutDialog()
+    private readonly AppUpdater _updater;
+    private readonly Label _updateStatus = new() { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 2, 0, 0) };
+    private readonly LinkLabel _updateCheck = new()
     {
+        Text = "Skontrolovať aktualizácie",
+        AutoSize = true,
+        LinkColor = Theme.Blue,
+        ActiveLinkColor = Theme.BlueDark,
+        VisitedLinkColor = Theme.Blue,
+        LinkBehavior = LinkBehavior.HoverUnderline,
+        Margin = Padding.Empty,
+    };
+
+    public AboutDialog(AppUpdater updater)
+    {
+        _updater = updater;
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96f, 96f);
         Text = "O autorovi";
@@ -128,11 +142,37 @@ internal sealed class AboutDialog : Form
             DialogResult = DialogResult.Cancel,
         };
         footer.Controls.Add(close);
+        var updates = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = Padding.Empty };
+        _updateCheck.Font = Theme.Ui(9f);
+        _updateStatus.Font = Theme.Ui(8.25f);
+        updates.Controls.Add(_updateCheck);
+        updates.Controls.Add(_updateStatus);
+        footer.Controls.Add(updates);
+        updates.BringToFront();
+        _updateCheck.LinkClicked += async (_, _) => await _updater.CheckAsync();
+        _updater.StateChanged += ShowUpdateState;
+        FormClosed += (_, _) => _updater.StateChanged -= ShowUpdateState;
+        ShowUpdateState();
 
         Controls.Add(content);
         Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Theme.Border });
         Controls.Add(footer);
         AcceptButton = close;
         CancelButton = close;
+    }
+
+    private void ShowUpdateState()
+    {
+        _updateCheck.Enabled = AppUpdater.Enabled && _updater.State is not (UpdateState.Checking or UpdateState.Ready);
+        _updateStatus.Text = !AppUpdater.Enabled
+            ? $"Verzia {MainForm.AppVersion} (vývojová zostava, bez aktualizácií)"
+            : _updater.State switch
+            {
+                UpdateState.Checking => "Kontrolujem a sťahujem…",
+                UpdateState.UpToDate => $"Verzia {MainForm.AppVersion} je najnovšia.",
+                UpdateState.Ready => $"Verzia {_updater.ReadyVersion} je pripravená, nainštalujte ju v hlavnom okne.",
+                UpdateState.Failed => "Kontrola zlyhala: " + (_updater.LastError ?? "neznáma chyba"),
+                _ => $"Verzia {MainForm.AppVersion}",
+            };
     }
 }

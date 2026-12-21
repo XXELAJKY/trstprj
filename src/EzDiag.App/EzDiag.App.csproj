@@ -21,6 +21,9 @@
     <EmbeddedResource Include="Assets\qr-buymeacoffee.png" LogicalName="EzDiag.App.qr-buymeacoffee.png" />
   </ItemGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="UpdateFeed" Value="https://github.com/$(UpdateRepo)/releases/download/latest-build" Condition="'$(UpdateRepo)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\EzDiag.Core\EzDiag.Core.csproj" />
     <ProjectReference Include="..\EzDiag.Platform.Windows\EzDiag.Platform.Windows.csproj" />
   </ItemGroup>

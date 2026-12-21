@@ -66,6 +66,12 @@ internal sealed class MainForm : Form
     private readonly FlatButton _fixButton = new("Opraviť automaticky", primary: true) { Dock = DockStyle.Top, MinimumSize = new Size(0, 32) };
     private readonly Label _idle = new() { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 14, 0, 0) };
 
+    // aktualizácie
+    private readonly AppUpdater _updater;
+    private readonly Panel _updateBanner = new() { Dock = DockStyle.Top, Height = 52, BackColor = Theme.BlueSoft, Visible = false, Padding = new Padding(20, 8, 20, 8) };
+    private readonly Label _updateText = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Theme.BlueSoftText };
+    private readonly FlatButton _updateInstall = new("Nainštalovať", primary: true) { Dock = DockStyle.Right, MinimumSize = new Size(0, 34) };
+
     // stavový riadok
     private readonly Label _statusReader = StatusLabel();
     private readonly Label _statusServices = StatusLabel();
@@ -83,6 +89,7 @@ internal sealed class MainForm : Form
         Font = Theme.Ui(10f);
         ForeColor = Theme.Text;
 
+        _updater = new AppUpdater(); // až po vytvorení ovládacích prvkov, aby zachytil UI SynchronizationContext
         _cardPage = new CardPage(_platform, new WindowsCardPinVerifier(), () => SelectedEnvironment) { Visible = false };
         _environment.Items.AddRange([.. EnvironmentProfile.All]);
         _environment.SelectedItem = environment;
@@ -92,6 +99,7 @@ internal sealed class MainForm : Form
         var main = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
         main.Controls.Add(_installPage);
         main.Controls.Add(_cardPage);
+        main.Controls.Add(_updateBanner);
         main.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 1, BackColor = Color.FromArgb(0xE5, 0xE5, 0xE5) });
         body.Controls.Add(main);
         body.Controls.Add(BuildNav());
@@ -100,6 +108,7 @@ internal sealed class MainForm : Form
         Controls.Add(BuildStatusBar());
 
         BuildInstallPage();
+        BuildUpdateBanner();
         SelectPage(install: true);
 
         _run.Click += async (_, _) => await RunAllAsync();
@@ -113,6 +122,7 @@ internal sealed class MainForm : Form
         _navInstall.Click += (_, _) => SelectPage(install: true);
         _navCard.Click += (_, _) => SelectPage(install: false);
         FormClosing += (_, _) => _cts?.Cancel();
+        FormClosed += (_, _) => _updater.Dispose();
         _detail.Resize += (_, _) => FitDetailWidths();
 
         PopulateRows();
@@ -187,7 +197,7 @@ internal sealed class MainForm : Form
         };
         author.LinkClicked += (_, _) =>
         {
-            using var about = new AboutDialog();
+            using var about = new AboutDialog(_updater);
             about.ShowDialog(this);
         };
         right.Controls.Add(author);
@@ -267,6 +277,34 @@ internal sealed class MainForm : Form
         _installPage.Controls.Add(_chips);
         _installPage.Controls.Add(_progressArea);
         _installPage.Controls.Add(header);
+    }
+
+    private void BuildUpdateBanner()
+    {
+        _updateText.Font = Theme.Ui(10f);
+        _updateInstall.Font = Theme.Ui(10f);
+        _updateBanner.Controls.Add(_updateText);
+        _updateBanner.Controls.Add(_updateInstall);
+        _updateBanner.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Theme.Border });
+        _updateInstall.Click += (_, _) => InstallUpdate();
+        _updater.StateChanged += () =>
+        {
+            if (_updater.State != UpdateState.Ready)
+                return;
+            _updateText.Text = $"Nová verzia {_updater.ReadyVersion} je stiahnutá a pripravená. Inštalácia trvá pár sekúnd, program sa potom znova spustí.";
+            _updateBanner.Visible = true;
+        };
+    }
+
+    private void InstallUpdate()
+    {
+        if (_cts is not null)
+        {
+            MessageBox.Show(this, "Počkajte, kým sa dokončí test, alebo ho zastavte.", "Aktualizácia", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        if (_updater.InstallNow(SelectedEnvironment.Name))
+            Close();
     }
 
     private void SelectPage(bool install)
