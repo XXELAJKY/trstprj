@@ -59,9 +59,10 @@ internal sealed class AppUpdater : IDisposable
         }
     }
 
-    /// <summary>Len publikovaný jeden EXE (pri vývoji má zostava cestu k DLL).</summary>
+    /// <summary>Len publikovaný jeden EXE (pri vývoji leží vedľa EXE aj eZdravieDiagnostika.dll).</summary>
     internal static bool Enabled =>
-        Feed is not null && string.IsNullOrEmpty(typeof(AppUpdater).Assembly.Location) && Environment.ProcessPath is not null;
+        Feed is not null && Environment.ProcessPath is not null
+        && !File.Exists(Path.Combine(AppContext.BaseDirectory, typeof(AppUpdater).Assembly.GetName().Name + ".dll"));
 
     private static string DataDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "eZdravieDiagnostika");
