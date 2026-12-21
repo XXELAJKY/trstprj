@@ -163,6 +163,8 @@ internal sealed class MainForm : Form
         nav.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 2 });
         nav.Controls.Add(_navInstall);
         nav.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12 });
+        nav.Controls.Add(new WarningNote("Upozornenie:", "Toto nie je oficiálny program NCZI") { Dock = DockStyle.Top });
+        nav.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 8 });
         nav.Controls.Add(logoCard);
         nav.Controls.Add(info);
         return nav;
