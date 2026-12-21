@@ -11,10 +11,14 @@ internal static class Program
     /// Bez parametrov otvorí okno. Parametre:
     ///   --env PROD|PREPROD   prostredie (predvolené PROD)
     ///   --report súbor.txt   bez okna: spustí kontroly, uloží správu (.txt alebo .json) a skončí s kódom 0/1/2 (OK/upozornenie/chyba)
+    ///   --apply-update …     interné: nová verzia prepíše starú a spustí ju (pozri AppUpdater)
     /// </summary>
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Contains(AppUpdater.ApplyArg, StringComparer.OrdinalIgnoreCase))
+            return AppUpdater.Apply(args);
+
         var env = ParseEnvironment(GetArg(args, "--env"));
         var reportPath = GetArg(args, "--report");
         if (reportPath is not null)

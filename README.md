@@ -38,6 +38,22 @@ eZdravieDiagnostika.exe --env PROD --report C:\temp\diag.txt
 
 Návratový kód: 0 = OK, 1 = upozornenia, 2 = chyby.
 
+## Automatické aktualizácie
+
+Program sa 10 s po spustení a potom každé 4 hodiny pozrie na
+`https://github.com/XXELAJKY/trstprj-vydania/releases/download/latest-build/latest.json`.
+Ak je tam novšia verzia, stiahne `eZdravieDiagnostika.exe` na pozadí do `%LOCALAPPDATA%\eZdravieDiagnostika\updates`,
+overí jeho SHA-256 podľa `latest.json` a hore v okne ukáže pruh **Nainštalovať**. Po kliknutí sa program zavrie,
+nová verzia prepíše starý EXE (v priečinku bez práva zápisu cez UAC) a program sa znova spustí.
+Ručne: VIAIMAGIA.COM v stavovom riadku → **Skontrolovať aktualizácie**. Záznam: `%LOCALAPPDATA%\eZdravieDiagnostika\aktualizacie.log`.
+Kontroluje sa len v zostavenom jednom EXE; o používateľovi sa nikam nič neposiela.
+
+Zverejnenie: po zlúčení do `main` workflow `build` zostaví EXE a job `release` ho spolu s `latest.json`
+zverejní v Releases verejného repozitára `trstprj-vydania` (značka `latest-build`, pri každom vydaní sa nahradí).
+Kód môže byť súkromný. Treba secret `RELEASE_TOKEN` (fine-grained token s právom *Contents: Read and write* len na `trstprj-vydania`).
+Pri každom vydaní zvýšte `<Version>` v `Directory.Build.props`; program porovnáva čísla verzií.
+Repozitár vydaní je v `<UpdateRepo>` v tom istom súbore.
+
 ## Štruktúra
 
 - `src/EzDiag.Core` – kontroly, profily prostredí (PROD/PREPROD), správa; bez závislosti na Windows, testovateľné
